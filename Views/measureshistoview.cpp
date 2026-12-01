@@ -221,6 +221,7 @@ void CMeasuresHistoView::OnInitialUpdate()
 
 void CMeasuresHistoView::OnUpdate(CView* pSender, LPARAM lHint, CObject* pHint) 
 {
+	CDeltaEWhiteScope dEWhite(GetDocument()->GetMeasure()->GetDeltaEWhite());
 	int	i, j;
 	int	nStart, nEnd;
 	int	nMaxX=10;

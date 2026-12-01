@@ -80,6 +80,7 @@ CRGBLevelWnd::~CRGBLevelWnd()
 
 void CRGBLevelWnd::Refresh(int minCol, int m_displayMode, int nSize)
 {
+	CDeltaEWhiteScope dEWhite(m_pDocument ? m_pDocument->GetMeasure()->GetDeltaEWhite() : ColorXYZ());
     
 	BOOL bWasLumaMode = m_bLumaMode;
     double cx,cy,cz,cxref,cyref,czref;

@@ -743,6 +743,23 @@ extern CColorReference GetStandardColorReference(ColorStandard aColorStandard);
 extern CColor theMeasure;
 extern CColor noDataColor;
 
+// dE relative to measured white: while a scope with a valid white is alive, CColor::GetDeltaE and
+// CColor::GetDeltaLCH first adapt the measured colour (Bradford) from that white to the reference
+// white, so a white point shift is not counted in every colour. Targets, xy values and generated
+// patterns are unchanged. An invalid white (ColorXYZ()) turns the adaptation off inside the scope.
+class CDeltaEWhiteScope
+{
+public:
+	explicit CDeltaEWhiteScope(const ColorXYZ& measuredWhite);
+	~CDeltaEWhiteScope();
+	static const ColorXYZ& GetWhite();
+private:
+	ColorXYZ m_previous;
+	CDeltaEWhiteScope(const CDeltaEWhiteScope&);
+	CDeltaEWhiteScope& operator=(const CDeltaEWhiteScope&);
+};
+extern ColorXYZ AdaptToReferenceWhite(const ColorXYZ& XYZ, const ColorXYZ& srcWhite, const ColorXYZ& dstWhite);
+
 // Tool functions
 extern void GenerateSaturationColors (const CColorReference& colorReference, ColorRGBDisplay* GenColors, int nSteps, bool bRed, bool bGreen, bool bBlue, int mode = 0);
 extern bool GenerateCC24Colors (const CColorReference& colorReference, ColorRGBDisplay* GenColors, int aCCMode, int mode);

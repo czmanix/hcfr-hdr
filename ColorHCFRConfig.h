@@ -143,6 +143,7 @@ public:
 	int		m_dE_form;
     int     m_dE_gray;
     int     gw_Weight;
+    BOOL    m_dE_measuredWhite;	// dE relative to measured white (Bradford adaptation)
     BOOL    doHighlight;
 	BOOL	isHighDPI;
 

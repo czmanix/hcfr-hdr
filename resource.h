@@ -278,6 +278,7 @@
 #define IDC_EDIT_HDR_REF_WHITE          1299
 #define IDC_HDR_REF_WHITE_COMBO         1362
 #define IDC_BTN_HDR_REF_WHITE_RESET     1363
+#define IDC_CHECK_DE_MEASURED_WHITE     1364
 #define IDC_EDIT_MASTER_MINL            396
 #define IDC_EDIT_CONTENT_MAXL           397
 #define IDC_EDIT_TARGET_MINL            398

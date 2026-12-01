@@ -2521,6 +2521,7 @@ CString CMainView::GetItemText(CColor & aMeasure, double YWhite, CColor & aRefer
 //						m_RefWhite = YWhiteRefDoc;
 //						m_YWhite = YWhite;
 //					}
+					CDeltaEWhiteScope noAdapt((ColorXYZ()));	// two measurements: compare them as measured
 					str.Format("%.1f",aMeasure.GetDeltaE ( YWhite, aRefDocColor, YWhiteRefDoc, bRef, GetConfig()->m_dE_form, m_displayMode == 0 || m_displayMode == 3 || m_displayMode == 4, GetConfig()->gw_Weight ) );
 			}
 			else
@@ -2966,6 +2967,7 @@ LPSTR CMainView::GetGridRowLabel(int aComponentNum)
 
 void CMainView::UpdateGrid()
 {
+	CDeltaEWhiteScope dEWhite(GetDocument()->GetMeasure()->GetDeltaEWhite());
 
 	if (m_pGrayScaleGrid)
 	{
@@ -5459,6 +5461,7 @@ void CMainView::OnDeleteGrayscale()
 
 void CMainView::UpdateMeasurementsAfterBkgndMeasure ()
 {
+	CDeltaEWhiteScope dEWhite(GetDocument()->GetMeasure()->GetDeltaEWhite());
 	CColor	MeasuredColor=noDataColor;
 	double YWhite = -1;
 	double YWhiteRefDoc = -1;

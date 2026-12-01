@@ -467,6 +467,7 @@ void CSatLumShiftGrapher::GetEndPoint ( double & xend, double & yend, CColor & S
 
 void CSatLumShiftGrapher::GetSatShift ( double & satshift, double & deltaE, const CColor& SatColor, int num, int count, double xstart, double ystart, double xend, double yend, double gamma, double luma, double YWhite, CDataSetDoc * pDoc )
 {
+	CDeltaEWhiteScope dEWhite(pDoc ? pDoc->GetMeasure()->GetDeltaEWhite() : ColorXYZ());
 	double	k;
 	double	xtarget, ytarget;
 	double	xmeasure, ymeasure;

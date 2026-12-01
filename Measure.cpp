@@ -6371,6 +6371,21 @@ CColor CMeasure::GetPrimeWhite() const
 	return clr;
 } 
 
+ColorXYZ CMeasure::GetDeltaEWhite() const
+{
+	// Display white for "dE relative to measured white": 100% gray, else on/off white, else prime white
+	if (!GetConfig()->m_dE_measuredWhite)
+		return ColorXYZ();
+	int n = GetGrayScaleSize();
+	CColor candidates[3] = { n > 0 ? GetGray(n - 1) : noDataColor, GetOnOffWhite(), GetPrimeWhite() };
+	for (int i = 0; i < 3; i++)
+	{
+		if (candidates[i].isValid() && candidates[i].GetY() > 0.0)
+			return candidates[i].GetXYZValue();
+	}
+	return ColorXYZ();
+}
+
 CColor CMeasure::GetMeasurement(int i) const 
 { 
 	return m_measurementsArray[i]; 

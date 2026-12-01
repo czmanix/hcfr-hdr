@@ -524,6 +524,7 @@ void CCIEChartGrapher::DrawChart(CDataSetDoc * pDoc, CDC* pDC, CRect rect, CPPTo
 	CColorHCFRApp *	pApp = GetColorApp();
 	CString			Msg, Msg2, Msg3;
 	CDataSetDoc *	pDataRef = GetDataRef();
+	CDeltaEWhiteScope dEWhite(pDoc ? pDoc->GetMeasure()->GetDeltaEWhite() : ColorXYZ());
 	POSITION pos = pDoc -> GetFirstViewPosition ();
 	CView *pView = pDoc->GetNextView(pos);
 	int current_mode = ((CMainView*)pView)->m_displayMode;
@@ -1547,6 +1548,7 @@ void CCIEChartGrapher::DrawChart(CDataSetDoc * pDoc, CDC* pDC, CRect rect, CPPTo
 
 		if ( hasdatarefPrimaries )
 		{
+			CDeltaEWhiteScope dEWhiteRef(pDataRef ? pDataRef->GetMeasure()->GetDeltaEWhite() : ColorXYZ());
 			DrawAlphaBitmap(pDC,datarefRedPoint,&m_datarefRedBitmap,rect,pTooltip,pWnd,&refRedPrimaryPoint, FALSE, dE10);
 			DrawAlphaBitmap(pDC,datarefGreenPoint,&m_datarefGreenBitmap,rect,pTooltip,pWnd,&refGreenPrimaryPoint, FALSE, dE10);
 			DrawAlphaBitmap(pDC,datarefBluePoint,&m_datarefBlueBitmap,rect,pTooltip,pWnd,&refBluePrimaryPoint, FALSE, dE10);
@@ -1554,6 +1556,7 @@ void CCIEChartGrapher::DrawChart(CDataSetDoc * pDoc, CDC* pDC, CRect rect, CPPTo
 
 		if ( hasdatarefSecondaries )
 		{
+			CDeltaEWhiteScope dEWhiteRef(pDataRef ? pDataRef->GetMeasure()->GetDeltaEWhite() : ColorXYZ());
 			DrawAlphaBitmap(pDC,datarefYellowPoint,&m_datarefYellowBitmap,rect,pTooltip,pWnd,&refYellowSecondaryPoint, FALSE, dE10);
 			DrawAlphaBitmap(pDC,datarefCyanPoint,&m_datarefCyanBitmap,rect,pTooltip,pWnd,&refCyanSecondaryPoint, FALSE, dE10);
 			DrawAlphaBitmap(pDC,datarefMagentaPoint,&m_datarefMagentaBitmap,rect,pTooltip,pWnd,&refMagentaSecondaryPoint, FALSE, dE10);

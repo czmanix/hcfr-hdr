@@ -330,6 +330,7 @@ void CColorHCFRConfig::InitDefaults()
 	m_dE_form = 5;
     m_dE_gray = 2;
     gw_Weight = 0;
+    m_dE_measuredWhite = FALSE;
     doHighlight = TRUE;
 	isHighDPI = FALSE;
 }
@@ -442,6 +443,7 @@ BOOL CColorHCFRConfig::LoadSettings()
 	m_dE_form = GetProfileInt("Advanced","dE_form",5);
 	m_dE_gray = GetProfileInt("Advanced","dE_gray",2);
 	gw_Weight = GetProfileInt("Advanced","gw_Weight",0);
+	m_dE_measuredWhite = GetProfileInt("Advanced","dE_measuredWhite",0) != 0;
 	if (!m_bDisableHighDPI)
 		isHighDPI = ((GetSystemMetrics(SM_CXSCREEN) > 1920) && (GetSystemMetrics(SM_CYSCREEN) > 1080));
 
@@ -537,6 +539,7 @@ void CColorHCFRConfig::SaveSettings()
 	WriteProfileInt("Advanced","dE_form",m_dE_form);
 	WriteProfileInt("Advanced","dE_gray",m_dE_gray);
 	WriteProfileInt("Advanced","gw_Weight",gw_Weight);
+	WriteProfileInt("Advanced","dE_measuredWhite",m_dE_measuredWhite);
 }
 
 void CColorHCFRConfig::ChangeSettings(int aPage)
@@ -652,6 +655,7 @@ void CColorHCFRConfig::SetPropertiesSheetValues()
 	m_advancedPropertiesPage.m_dE_form = m_dE_form;
 	m_advancedPropertiesPage.m_dE_gray = m_dE_gray;
 	m_advancedPropertiesPage.gw_Weight = gw_Weight;
+	m_advancedPropertiesPage.m_dE_measuredWhite = m_dE_measuredWhite;
 
 	m_advancedPropertiesPage.m_isModified=FALSE;
 }
@@ -778,6 +782,7 @@ BOOL CColorHCFRConfig::GetPropertiesSheetValues()
 	m_dE_form = m_advancedPropertiesPage.m_dE_form;
 	m_dE_gray = m_advancedPropertiesPage.m_dE_gray;
 	gw_Weight = m_advancedPropertiesPage.gw_Weight;
+	m_dE_measuredWhite = m_advancedPropertiesPage.m_dE_measuredWhite;
 	return needRestart;
 }
 

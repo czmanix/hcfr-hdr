@@ -192,6 +192,7 @@ public:
 	CColor GetOnOffBlack() const;
 	CColor GetOnOffWhite() const;
 	CColor GetPrimeWhite() const; //white reference for pseudo-color spaces
+	ColorXYZ GetDeltaEWhite() const; //measured white for "dE relative to measured white", invalid when the option is off
 	void SetOnOffBlack(const CColor & aColor) { m_OnOffBlack=aColor; m_isModified=TRUE; }
 	void SetOnOffWhite(const CColor & aColor) { m_OnOffWhite=aColor; m_isModified=TRUE; }
 	void SetPrimeWhite(const CColor & aColor) { m_PrimeWhite=aColor; m_isModified=TRUE; }

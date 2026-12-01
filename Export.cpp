@@ -321,6 +321,7 @@ bool CExport::SavePDF()
 	int dX = 1200, dY = 900;
 	CDataSetDoc *pDataRef = GetDataRef();
 	CView *pView;
+	CDeltaEWhiteScope dEWhite(m_pDoc->GetMeasure()->GetDeltaEWhite());
 	POSITION		pos;
 	double CR = NULL;
 
@@ -934,6 +935,7 @@ bool CExport::SavePDF()
 	//page 2 if ref document open
 	if (pDataRef && (pDataRef != m_pDoc))
 	{
+		CDeltaEWhiteScope dEWhiteRef(pDataRef->GetMeasure()->GetDeltaEWhite());
 		pos = pDataRef -> GetFirstViewPosition ();
 		pView = pDataRef -> GetNextView ( pos );
 		current_mode = ((CMainView*)pView)->m_displayMode;
@@ -1601,6 +1603,7 @@ bool CExport::SaveGeneralSheet()
 
 bool CExport::SaveGrayScaleSheet()
 {
+	CDeltaEWhiteScope dEWhite(m_pDoc->GetMeasure()->GetDeltaEWhite());
 	CRowArray Rows;
 	CString tempString;
 	bool result=true;
@@ -1743,6 +1746,7 @@ bool CExport::SaveGrayScaleSheet()
 
 bool CExport::SavePrimariesSheet()
 {
+	CDeltaEWhiteScope dEWhite(m_pDoc->GetMeasure()->GetDeltaEWhite());
 	CRowArray Rows;
 	CString tempString;
 	bool result=true;
@@ -1934,6 +1938,7 @@ bool CExport::SaveSpectralSheet()
 
 bool CExport::SaveCCSheet()
 {
+	CDeltaEWhiteScope dEWhite(m_pDoc->GetMeasure()->GetDeltaEWhite());
 	CRowArray Rows;
 	CString tempString;
 	CColorReference cRef = GetColorReference();

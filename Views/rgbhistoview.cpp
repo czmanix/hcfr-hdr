@@ -87,6 +87,7 @@ CRGBGrapher::CRGBGrapher ()
 
 void CRGBGrapher::UpdateGraph ( CDataSetDoc * pDoc )
 {
+	CDeltaEWhiteScope dEWhite(pDoc->GetMeasure()->GetDeltaEWhite());
 	BOOL	bIRE = pDoc->GetMeasure()->m_bIREScaleMode;
 	double	YWhite, YWhiteRefDoc;
 	double	Gamma, Offset, OffsetRef;
@@ -293,12 +294,14 @@ void CRGBGrapher::UpdateGraph ( CDataSetDoc * pDoc )
 			{
 				if (aColor.isValid())
 				{
+					CDeltaEWhiteScope dEWhiteRef(pDataRef->GetMeasure()->GetDeltaEWhite());
 					CString str;
 					ColorLab aColorLab = pDataRef->GetMeasure()->GetGray(i).GetLabValue(YWhiteRefDoc, GetColorReference());
 					str.Format("L*a*b*:%.2f %.2f %.2f",aColorLab[0],aColorLab[1],aColorLab[2]);
 					m_graphCtrl2.AddPoint(m_deltaEDataRefGraphID, x, pDataRef->GetMeasure()->GetGray(i).GetDeltaE(YWhiteRefDoc, refColor, 1.0, GetColorReference(), GetConfig()->m_dE_form, true, GetConfig()->gw_Weight ), str);
 				}
 				
+				CDeltaEWhiteScope noAdapt((ColorXYZ()));	// two measurements: compare them as measured
 				if (bMainDocHasColors && aColor.isValid())
 						m_graphCtrl2.AddPoint(m_deltaEBetweenGraphID, x, pDoc->GetMeasure()->GetGray(i).GetDeltaE(YWhite,pDataRef->GetMeasure()->GetGray(i),YWhiteRefDoc, GetColorReference(), GetConfig()->m_dE_form, true, GetConfig()->gw_Weight)); //Ki
 			}

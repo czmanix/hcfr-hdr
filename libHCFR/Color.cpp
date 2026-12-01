@@ -2406,14 +2406,73 @@ double CColor::GetDeltaE(const CColor & refColor) const
     return m_XYZValues.GetOldDeltaE(refColor.m_XYZValues);
 }
 
+// dE relative to measured white (see CDeltaEWhiteScope in Color.h)
+static ColorXYZ g_dEMeasuredWhite;	// invalid = off
+
+CDeltaEWhiteScope::CDeltaEWhiteScope(const ColorXYZ& measuredWhite) :
+	m_previous(g_dEMeasuredWhite)
+{
+	g_dEMeasuredWhite = (measuredWhite.isValid() && measuredWhite[1] > 0.0) ? measuredWhite : ColorXYZ();
+}
+
+CDeltaEWhiteScope::~CDeltaEWhiteScope()
+{
+	g_dEMeasuredWhite = m_previous;
+}
+
+const ColorXYZ& CDeltaEWhiteScope::GetWhite()
+{
+	return g_dEMeasuredWhite;
+}
+
+ColorXYZ AdaptToReferenceWhite(const ColorXYZ& XYZ, const ColorXYZ& srcWhite, const ColorXYZ& dstWhite)
+{
+	// Bradford chromatic adaptation; whites are normalized to Y = 1 so luminance is preserved
+	if (!XYZ.isValid() || !srcWhite.isValid() || !dstWhite.isValid() || srcWhite[1] <= 0.0 || dstWhite[1] <= 0.0)
+		return XYZ;
+	static const double M[3][3] = { {  0.8951,  0.2664, -0.1614 },
+									{ -0.7502,  1.7135,  0.0367 },
+									{  0.0389, -0.0685,  1.0296 } };
+	static const double Mi[3][3] = { {  0.9869929, -0.1470543,  0.1599627 },
+									 {  0.4323053,  0.5183603,  0.0492912 },
+									 { -0.0085287,  0.0400428,  0.9684867 } };
+	double s[3], d[3], c[3], k[3];
+	for (int i = 0; i < 3; i++)
+	{
+		s[i] = (M[i][0] * srcWhite[0] + M[i][1] * srcWhite[1] + M[i][2] * srcWhite[2]) / srcWhite[1];
+		d[i] = (M[i][0] * dstWhite[0] + M[i][1] * dstWhite[1] + M[i][2] * dstWhite[2]) / dstWhite[1];
+		c[i] = M[i][0] * XYZ[0] + M[i][1] * XYZ[1] + M[i][2] * XYZ[2];
+	}
+	for (int i = 0; i < 3; i++)
+	{
+		if (s[i] == 0.0)
+			return XYZ;
+		k[i] = c[i] * d[i] / s[i];
+	}
+	return ColorXYZ(Mi[0][0] * k[0] + Mi[0][1] * k[1] + Mi[0][2] * k[2],
+					Mi[1][0] * k[0] + Mi[1][1] * k[1] + Mi[1][2] * k[2],
+					Mi[2][0] * k[0] + Mi[2][1] * k[1] + Mi[2][2] * k[2]);
+}
+
+// Measured colour adapted from the measured white of the active CDeltaEWhiteScope to the white
+// that ColorXYZ::GetDeltaE uses as reference (D65 for the special Rec.709 modes)
+static ColorXYZ AdaptForDeltaE(const ColorXYZ& XYZ, const CColorReference & colorReference)
+{
+	const ColorXYZ& srcWhite = CDeltaEWhiteScope::GetWhite();
+	if (!srcWhite.isValid())
+		return XYZ;
+	bool rec709 = (colorReference.m_standard == HDTVb || colorReference.m_standard == CC6 || colorReference.m_standard == HDTVa);
+	return AdaptToReferenceWhite(XYZ, srcWhite, rec709 ? illuminantD65 : colorReference.GetWhite());
+}
+
 double CColor::GetDeltaE(double YWhite, const CColor & refColor, double YWhiteRef, const CColorReference & colorReference, int dE_form, bool isGS, int gw_Weight ) const
 {
-		return m_XYZValues.GetDeltaE(YWhite, refColor.m_XYZValues, YWhiteRef, colorReference, dE_form, isGS, gw_Weight );
+		return AdaptForDeltaE(m_XYZValues, colorReference).GetDeltaE(YWhite, refColor.m_XYZValues, YWhiteRef, colorReference, dE_form, isGS, gw_Weight );
 }
 
 double CColor::GetDeltaLCH(double YWhite, const CColor & refColor, double YWhiteRef, const CColorReference & colorReference, int dE_form, bool isGS, int gw_Weight, double &dC, double &dH ) const
 {
-		return m_XYZValues.GetDeltaLCH(YWhite, refColor.m_XYZValues, YWhiteRef, colorReference, dE_form, isGS, gw_Weight, dC, dH );
+		return AdaptForDeltaE(m_XYZValues, colorReference).GetDeltaLCH(YWhite, refColor.m_XYZValues, YWhiteRef, colorReference, dE_form, isGS, gw_Weight, dC, dH );
 }
 
 double CColor::GetDeltaxy(const CColor & refColor, const CColorReference& colorReference) const
