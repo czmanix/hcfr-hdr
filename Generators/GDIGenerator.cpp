@@ -658,16 +658,19 @@ BOOL CGDIGenerator::Init(UINT nbMeasure, bool isSpecial)
 			m_HdrInterface = NULL;
 		}
 
-		// HDR10 static metadata from the preferences (mastering display, MaxCLL, MaxFALL)
+		// HDR10 static metadata: mastering display primaries and white of the colour standard selected
+		// in Preferences -> References (custom primaries only when Custom is selected), MaxCLL, MaxFALL
 		HdrOutputMetadata md = { 0 };
-		md.RedPrimary[0] = UINT16(GetConfig()->m_manualRedx * 50000.0);
-		md.RedPrimary[1] = UINT16(GetConfig()->m_manualRedy * 50000.0);
-		md.GreenPrimary[0] = UINT16(GetConfig()->m_manualGreenx * 50000.0);
-		md.GreenPrimary[1] = UINT16(GetConfig()->m_manualGreeny * 50000.0);
-		md.BluePrimary[0] = UINT16(GetConfig()->m_manualBluex * 50000.0);
-		md.BluePrimary[1] = UINT16(GetConfig()->m_manualBluey * 50000.0);
-		md.WhitePoint[0] = UINT16(GetConfig()->m_manualWhitex * 50000.0);
-		md.WhitePoint[1] = UINT16(GetConfig()->m_manualWhitey * 50000.0);
+		CColorReference mdRef = GetColorReference();
+		ColorxyY mdRed(mdRef.GetRed()), mdGreen(mdRef.GetGreen()), mdBlue(mdRef.GetBlue()), mdWhite(mdRef.GetWhite());
+		md.RedPrimary[0] = UINT16(mdRed[0] * 50000.0 + 0.5);
+		md.RedPrimary[1] = UINT16(mdRed[1] * 50000.0 + 0.5);
+		md.GreenPrimary[0] = UINT16(mdGreen[0] * 50000.0 + 0.5);
+		md.GreenPrimary[1] = UINT16(mdGreen[1] * 50000.0 + 0.5);
+		md.BluePrimary[0] = UINT16(mdBlue[0] * 50000.0 + 0.5);
+		md.BluePrimary[1] = UINT16(mdBlue[1] * 50000.0 + 0.5);
+		md.WhitePoint[0] = UINT16(mdWhite[0] * 50000.0 + 0.5);
+		md.WhitePoint[1] = UINT16(mdWhite[1] * 50000.0 + 0.5);
 		md.MaxMasteringLuminance = UINT(GetConfig()->m_MasterMaxL * 10000.0);
 		md.MinMasteringLuminance = UINT(GetConfig()->m_MasterMinL * 10000.0);
 		md.MaxContentLightLevel = USHORT(GetConfig()->m_ContentMaxL);

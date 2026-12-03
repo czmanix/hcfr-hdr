@@ -262,12 +262,15 @@ void CMeasure::Serialize(CArchive& ar)
 
 	if (ar.IsStoring())
 	{
-	    // the reference white in effect (the default for documents of the manual DVD generator)
-	    int version = IsHDRRefWhiteDefault() ? 17 : 18;
+	    // the configured HDR reference white is stored like the other preferences, only for HDR (PQ)
+	    // documents and when it is not the default; v17 files stay readable by HCFR 3.5.4.4.
+	    // (documents of the manual DVD generator use the default white whatever is configured)
+	    BOOL bStoreHDRRefWhite = GetConfig()->m_GammaOffsetType == 5 && !IsHDRRefWhiteDefault(GetConfig()->m_HDRRefWhite);
+	    int version = bStoreHDRRefWhite ? 18 : 17;
 		ar << version;
 
 		if (version > 17)
-			ar << GetHDRRefWhite();
+			ar << GetConfig()->m_HDRRefWhite;
 
 		ar << GetConfig()->m_BT2390_BS;
 		ar << GetConfig()->m_BT2390_WS;
@@ -470,7 +473,7 @@ void CMeasure::Serialize(CArchive& ar)
 					 in2[8] != GetConfig()->m_manualBluey ||
 					 in2[9] != GetConfig()->m_manualRedy ||
 					 in2[10] != GetConfig()->m_manualGreeny ||
-					 ( (version > 17 || in[6] == 5) && fabs(fileHDRRefWhite - GetConfig()->m_HDRRefWhite) >= 1e-4 ) )
+					 ( in[6] == 5 && fabs(fileHDRRefWhite - GetConfig()->m_HDRRefWhite) >= 1e-4 ) )
 				over = TRUE;
 
 			if (over)
@@ -533,7 +536,7 @@ void CMeasure::Serialize(CArchive& ar)
 				GetConfig()->m_manualBluey = in2[8];
 				GetConfig()->m_manualRedy = in2[9];
 				GetConfig()->m_manualGreeny = in2[10];
-				if ( version > 17 || in[6] == 5 )
+				if ( in[6] == 5 )
 				{
 					GetConfig()->m_HDRRefWhite = fileHDRRefWhite;
 					GetConfig()->ApplyHDRRefWhite();

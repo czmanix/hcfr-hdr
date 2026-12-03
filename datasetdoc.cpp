@@ -992,18 +992,8 @@ void CDataSetDoc::Serialize(CArchive& ar)
 		ar << header2;
 		ar << version;
 
-		// save Measure (with the HDR reference white of this document's generator, see CMeasure::Serialize)
-		GetConfig()->ApplyHDRRefWhite(this);
-		try
-		{
-			m_measure.Serialize(ar);
-		}
-		catch ( CException * )
-		{
-			GetConfig()->ApplyHDRRefWhite();	// the active document's white again
-			throw;
-		}
-		GetConfig()->ApplyHDRRefWhite();
+		// save Measure
+		m_measure.Serialize(ar);
 
 		// save Sensor & Generator
 		ar << m_pSensor;

@@ -408,7 +408,9 @@ void CArgyllSensor::Calibrate()
 				else
 					GetColorApp()->InMeasureMessageBox( "Place test window and meter on monitor connected to your rPi device.", "Calibration Instructions", MB_OK);
 
-				m_pGenerator->Display80();
+				// this constructor does not call Init(): connect to the ChromeCast / rPi first
+				if (m_pGenerator->Init())
+					m_pGenerator->Display80();
 				delete m_pGenerator;
 			}
 			else
